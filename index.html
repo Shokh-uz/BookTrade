@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BookTrade</title>
+<meta name="description" content="BookTrade — o'qilgan kitoblarni soting va sotib oling">
+<style>
+:root{
+  --p:#7c3aed;--p2:#a855f7;--pl:#f3e8ff;--bg:#faf7ff;--card:#fff;--tx:#1e1b2e;--mut:#6b6880;--bd:#ece8f7;--ok:#16a34a;--sh:0 10px 30px rgba(124,58,237,.12);
+}
+[data-theme="dark"]{--bg:#120f1f;--card:#1c1830;--tx:#f1eefc;--mut:#a7a1c2;--bd:#2d2748;--pl:#2a2146;--sh:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);transition:background .4s,color .4s;padding-top:env(safe-area-inset-top,0px);min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+img{max-width:100%}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.nav{max-width:1200px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px}
+.logo{font-weight:800;font-size:1.35rem;background:linear-gradient(135deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.search{flex:1;max-width:420px;display:flex;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:0 14px}
+.search input{flex:1;background:none;border:0;outline:0;padding:10px 0}
+.btn{padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-weight:600;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(124,58,237,.35)}
+.btn.ghost{background:var(--pl);color:var(--p)}
+.btn.sm{padding:7px 14px;font-size:.9rem}
+.icon-btn{width:40px;height:40px;border-radius:50%;background:var(--pl);display:grid;place-items:center;font-size:1.05rem;transition:transform .2s}
+.icon-btn:hover{transform:rotate(15deg)}
+.langs{display:flex;gap:4px;background:var(--pl);border-radius:999px;padding:3px}
+.langs button{padding:6px 10px;border-radius:999px;font-size:.8rem;font-weight:600;color:var(--mut)}
+.langs button.on{background:var(--p);color:#fff}
+
+/* hero */
+.hero{max-width:1200px;margin:auto;padding:56px 16px 36px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(2rem,4.5vw,3.4rem);line-height:1.1;letter-spacing:-.02em;animation:rise .9s both}
+.hero h1 span{background:linear-gradient(135deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:16px 0 26px;font-size:1.1rem;animation:rise .9s .15s both}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;animation:rise .9s .3s both}
+.stack{position:relative;height:300px;animation:float 6s ease-in-out infinite}
+.stack .b{position:absolute;width:150px;height:210px;border-radius:18px;box-shadow:var(--sh);display:flex;align-items:flex-end;padding:14px;color:#fff;font-weight:700;transition:transform .5s}
+.stack .b:nth-child(1){left:10%;top:10px;background:linear-gradient(160deg,#7c3aed,#4c1d95);transform:rotate(-8deg)}
+.stack .b:nth-child(2){left:40%;top:0;background:linear-gradient(160deg,#c084fc,#7e22ce);transform:rotate(4deg)}
+.stack .b:nth-child(3){left:25%;top:70px;background:linear-gradient(160deg,#a78bfa,#6d28d9);transform:rotate(-2deg)}
+.stack:hover .b:nth-child(1){transform:rotate(-14deg) translateX(-10px)}
+.stack:hover .b:nth-child(2){transform:rotate(10deg) translateX(10px)}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* stats */
+.stats{max-width:1200px;margin:auto;padding:0 16px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font-size:1.6rem;color:var(--p)}
+.stat small{color:var(--mut)}
+
+/* toolbar */
+.wrap{max-width:1200px;margin:auto;padding:24px 16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;flex:1}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--bd);font-size:.88rem;transition:all .2s}
+.chip.on,.chip:hover{background:var(--p);color:#fff;border-color:var(--p)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filters select,.filters input{padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);outline:0}
+.filters select:focus,.filters input:focus,.search input:focus{box-shadow:0 0 0 3px var(--pl)}
+
+/* grid cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;overflow:hidden;box-shadow:var(--sh);transition:transform .3s,box-shadow .3s;position:relative;animation:rise .6s both;cursor:pointer}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(124,58,237,.22)}
+.cover{height:210px;display:grid;place-items:center;font-size:3.6rem;position:relative;transition:transform .5s}
+.card:hover .cover{transform:scale(1.04)}
+.badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.9);color:var(--p);font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.sold{position:absolute;inset:0;background:rgba(15,10,30,.6);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.2rem;letter-spacing:.1em}
+.heart{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:1.1rem;transition:transform .2s}
+.heart:hover{transform:scale(1.15)}
+.heart.on{color:#e11d48}
+.heart.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.4)}}
+.info{padding:14px 16px 16px}
+.info h3{font-size:1rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info .au{color:var(--mut);font-size:.85rem;margin-bottom:10px}
+.price{font-weight:800;color:var(--p);font-size:1.05rem}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mut);margin-top:6px}
+.swap{background:#ecfdf5;color:var(--ok);font-size:.72rem;padding:3px 8px;border-radius:999px;font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:60px 0}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,8,20,.6);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;z-index:100;overflow:auto;opacity:0;transition:opacity .3s}
+.modal.open{display:flex;opacity:1}
+.sheet{background:var(--card);border-radius:26px;max-width:880px;width:100%;overflow:hidden;transform:translateY(30px) scale(.98);transition:transform .4s cubic-bezier(.2,.9,.3,1.2);box-shadow:var(--sh)}
+.modal.open .sheet{transform:none}
+.close{position:absolute;right:18px;top:18px;z-index:2}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.gallery{background:var(--pl);padding:20px;display:flex;flex-direction:column;gap:12px}
+.gimg{height:300px;border-radius:18px;display:grid;place-items:center;font-size:6rem;transition:opacity .3s}
+.thumbs{display:flex;gap:8px}
+.thumbs div{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;cursor:pointer;border:2px solid transparent}
+.thumbs div.on{border-color:var(--p)}
+.dinfo{padding:24px}
+.dinfo h2{font-size:1.5rem}
+.dinfo .au{color:var(--mut);margin:4px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{padding:5px 11px;border-radius:999px;background:var(--pl);color:var(--p);font-size:.82rem;font-weight:600}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.actions a,.actions button{flex:1;text-align:center;padding:12px;border-radius:14px;font-weight:700;background:var(--pl);color:var(--p);min-width:120px}
+.actions .tg{background:#0ea5e9;color:#fff}
+.actions .call{background:var(--ok);color:#fff}
+.seller{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--bd);border-radius:16px;margin:12px 0}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;color:#fff;font-weight:800}
+.trust{background:#fef3c7;color:#92400e;font-size:.72rem;padding:3px 8px;border-radius:999px;font-weight:700;margin-left:6px}
+.reviews{margin-top:14px}
+.rev{border-top:1px solid var(--bd);padding:12px 0}
+.rev .stars{color:#f59e0b}
+.rev .rep{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--p);background:var(--bg);border-radius:8px;font-size:.9rem}
+.helpful{font-size:.8rem;color:var(--mut);margin-top:6px}
+.helpful button{padding:4px 10px;border-radius:999px;background:var(--pl);color:var(--p);font-size:.8rem;margin-left:4px}
+.tiny{font-size:.85rem;color:var(--mut)}
+textarea,.field input,.field select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);outline:0;margin-top:4px}
+.field{margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{background:#fef9c3;color:#713f12;padding:10px 12px;border-radius:12px;font-size:.88rem;margin:8px 0}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.photos span{width:70px;height:70px;border-radius:12px;background:var(--pl);display:grid;place-items:center;font-size:1.6rem;animation:rise .4s both}
+.swaprow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,120px);background:var(--tx);color:var(--bg);padding:12px 20px;border-radius:999px;transition:transform .4s;z-index:200;font-weight:600}
+.toast.show{transform:translate(-50%,0)}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.panel{display:none;animation:rise .5s both}
+.panel.on{display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl td,.tbl th{padding:10px;border-bottom:1px solid var(--bd);text-align:left}
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.guide div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
+footer{text-align:center;color:var(--mut);padding:40px 16px;font-size:.9rem}
+.page{animation:rise .6s both}
+
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr;padding-top:30px}
+  .stack{height:240px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .detail{grid-template-columns:1fr}
+  .search{display:none}
+  .btn span.hide-sm{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a href="#" class="logo" onclick="go('home');return false">BookTrade</a>
+    <div class="search"><input id="q" placeholder="Kitob, muallif..." oninput="render()"></div>
+    <div style="flex:1"></div>
+    <div class="langs" id="langs">
+      <button data-l="uz" class="on">UZ</button><button data-l="en">EN</button><button data-l="ru">RU</button>
+    </div>
+    <button class="icon-btn" id="theme" title="Theme">🌙</button>
+    <button class="icon-btn" id="favBtn" title="Favorites" onclick="go('fav')">♡</button>
+    <button class="btn sm" onclick="go('post')"><span data-t="post"></span></button>
+    <button class="btn ghost sm" onclick="go('admin')" title="Admin">⚙</button>
+  </div>
+</header>
+
+<!-- HOME -->
+<section id="page-home" class="page">
+  <div class="hero">
+    <div>
+      <h1 data-t="heroTitle"></h1>
+      <p data-t="heroSub"></p>
+      <div class="cta">
+        <button class="btn" onclick="document.getElementById('list').scrollIntoView()"><span data-t="browse"></span></button>
+        <button class="btn ghost" onclick="go('post')"><span data-t="sellNow"></span></button>
+      </div>
+    </div>
+    <div class="stack"><div class="b">📘</div><div class="b">📗</div><div class="b">📕</div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sBooks">0</b><small data-t="statBooks"></small></div>
+    <div class="stat"><b id="sSellers">0</b><small data-t="statSellers"></small></div>
+    <div class="stat"><b id="sCities">0</b><small data-t="statCities"></small></div>
+    <div class="stat"><b>⭐ 4.8</b><small data-t="statRating"></small></div>
+  </div>
+  <div class="wrap" id="list">
+    <div class="bar"><div class="chips" id="cats"></div></div>
+    <div class="filters">
+      <select id="fCity" onchange="render()"></select>
+      <select id="fCond" onchange="render()"></select>
+      <input id="fMin" type="number" placeholder="Min" style="width:110px" oninput="render()">
+      <input id="fMax" type="number" placeholder="Max" style="width:110px" oninput="render()">
+      <select id="fSort" onchange="render()"></select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="wrap">
+    <h2 style="margin-bottom:12px" data-t="guideTitle"></h2>
+    <div class="guide" id="guide"></div>
+  </div>
+</section>
+
+<!-- FAVORITES -->
+<section id="page-fav" class="page" style="display:none">
+  <div class="wrap">
+    <h2 style="margin-bottom:16px" data-t="favTitle"></h2>
+    <div class="grid" id="favGrid"></div>
+  </div>
+</section>
+
+<!-- POST -->
+<section id="page-post" class="page" style="display:none">
+  <div class="wrap" style="max-width:640px">
+    <h2 style="margin-bottom:16px" data-t="postTitle"></h2>
+    <div class="card" style="padding:22px;cursor:default;animation:none">
+      <div class="field"><label data-t="fTitle"></label><input id="pTitle"></div>
+      <div class="field"><label data-t="fAuthor"></label><input id="pAuthor"></div>
+      <div class="two">
+        <div class="field"><label data-t="fCity"></label><select id="pCity"></select></div>
+        <div class="field"><label data-t="fCond"></label><select id="pCond"></select></div>
+      </div>
+      <div class="field"><label data-t="fCat"></label><select id="pCat"></select></div>
+      <div class="two">
+        <div class="field"><label data-t="fPrice"></label><input id="pPrice" type="number" oninput="suggestPrice()"></div>
+        <div class="field"><label data-t="fPhone"></label><input id="pPhone" placeholder="+998"></div>
+      </div>
+      <div class="hint" id="priceHint" style="display:none"></div>
+      <div class="swaprow"><input type="checkbox" id="pSwap"><label for="pSwap" data-t="fSwap"></label></div>
+      <div class="field"><label data-t="fPhotos"></label><input type="file" id="pFiles" accept="image/*" multiple onchange="prevPhotos(this)"><div class="photos" id="pPhotos"></div></div>
+      <div class="field"><label data-t="fDesc"></label><textarea id="pDesc" rows="3"></textarea></div>
+      <button class="btn" style="width:100%" onclick="publish()"><span data-t="publish"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section id="page-admin" class="page" style="display:none">
+  <div class="wrap">
+    <h2 style="margin-bottom:14px" data-t="adminTitle"></h2>
+    <div class="tabs">
+      <button class="chip on" onclick="adm('a1',this)" data-t="tabListings"></button>
+      <button class="chip" onclick="adm('a2',this)" data-t="tabStats"></button>
+      <button class="chip" onclick="adm('a3',this)" data-t="tabCats"></button>
+    </div>
+    <div class="panel on" id="a1"><div class="card" style="padding:12px;cursor:default;animation:none"><table class="tbl" id="admTbl"></table></div></div>
+    <div class="panel" id="a2"><div class="stats" style="padding:0" id="admStats"></div></div>
+    <div class="panel" id="a3"><div class="chips" id="admCats" style="flex-wrap:wrap"></div></div>
+  </div>
+</section>
+
+<section class="wrap page" id="about" style="max-width:1200px;margin:auto;padding:30px 16px">
+  <h2 style="margin-bottom:14px">About BookTrade</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Summary</h3><p class="tiny" style="margin-top:8px">BookTrade is an online marketplace where readers sell and swap books they have already finished. Sellers post real photos; buyers filter, save, contact and rate.</p></div>
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Mission</h3><p class="tiny" style="margin-top:8px">Give every read book a second reader.</p></div>
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Vision</h3><p class="tiny" style="margin-top:8px">The most trusted used-book marketplace in Uzbekistan.</p></div>
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Benefits</h3><p class="tiny" style="margin-top:8px">Buyers pay less. Sellers earn from books they have finished. Readers and the environment gain from reuse.</p></div>
+  </div>
+</section>
+<section class="wrap page" id="pricing" style="max-width:1200px;margin:auto;padding:30px 16px">
+  <h2 style="margin-bottom:14px">Pricing</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Individuals</h3><p class="price" style="margin:8px 0">Free</p><p class="tiny">Posting, swaps, favorites and reviews. No commission on private sales.</p></div>
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Listing boost</h3><p class="price" style="margin:8px 0">5,000 UZS / 7 days</p><p class="tiny">Labelled, optional visibility for a listing.</p></div>
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Pro plan</h3><p class="price" style="margin:8px 0">49,000 UZS / month</p><p class="tiny">For bookstores.</p></div>
+    <div class="card" style="cursor:default;animation:none;padding:20px"><h3>Publishers and shops</h3><p class="price" style="margin:8px 0">From 1,000,000 UZS / month</p><p class="tiny">Advertising for publishers and shops.</p></div>
+  </div>
+</section>
+<section class="wrap page" id="contact" style="max-width:1200px;margin:auto;padding:30px 16px 10px">
+  <h2 style="margin-bottom:14px">Contact</h2>
+  <div class="card" style="cursor:default;animation:none;padding:20px">
+    <p>Email: <a href="mailto:muhammadazizumarjonov6@gmail.com" style="color:var(--p);font-weight:700">muhammadazizumarjonov6@gmail.com</a></p>
+    <p class="tiny" style="margin-top:6px">Location: Fergana region, Uzbekistan. Office address: to be added.</p>
+  </div>
+</section>
+<footer>© 2026 BookTrade · <span data-t="footer"></span></footer>
+
+<!-- DETAIL MODAL -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeM()">
+  <div class="sheet" style="position:relative">
+    <button class="icon-btn close" onclick="closeM()">✕</button>
+    <div class="detail" id="detail"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- i18n ---------- */
+const T={
+uz:{post:"E'lon berish",heroTitle:"O'qilgan kitobingizga <span>yangi hayot</span> bering",heroSub:"Kitobni soting yoki almashing. Haqiqiy rasmlar, ishonchli sotuvchilar, arzon narx.",browse:"Kitoblarni ko'rish",sellNow:"Hozir sotish",statBooks:"E'lonlar",statSellers:"Sotuvchilar",statCities:"Shaharlar",statRating:"O'rtacha reyting",guideTitle:"Sotuvchi uchun holat qo'llanmasi",favTitle:"Sevimlilar",postTitle:"Kitob e'lon qilish",fTitle:"Kitob nomi",fAuthor:"Muallif",fCity:"Shahar",fCond:"Holati",fCat:"Kategoriya",fPrice:"Narx (so'm)",fPhone:"Telefon",fSwap:"Almashishga tayyor",fPhotos:"Rasmlar (ko'proq yaxshi)",fDesc:"Tavsif",publish:"E'lon qilish",adminTitle:"Admin panel",tabListings:"E'lonlar",tabStats:"Statistika",tabCats:"Kategoriyalar",footer:"O'qilgan kitoblar uchun ochiq bozor",all:"Barchasi",call:"Qo'ng'iroq",tg:"Telegram",share:"Ulashish",sold:"SOTILDI",markSold:"Sotildi deb belgilash",trusted:"Ishonchli sotuvchi",helpful:"Foydali",reply:"Javob berish",leaveReview:"Sharh qoldirish",sortNew:"Yangi",sortLow:"Arzon",sortHigh:"Qimmat",swap:"Almashish",reminder:"Kitob o'qilgan — narxni pasaytirish tavsiya etiladi",copied:"Havola nusxalandi",published:"E'lon joylandi!",emptyMsg:"Hech narsa topilmadi",viewed:"Ko'rilgan",conditions:["Yangi","A'lo","Yaxshi","O'rtacha"],lowerHint:"Shu kategoriya bo'yicha tavsiya narx:",favEmpty:"Sevimlilar yo'q",sellerView:"Sotuvchi sahifasi",views:"ko'rish",favs:"sevimli"},
+en:{post:"Sell a book",heroTitle:"Give your read book <span>a new life</span>",heroSub:"Sell or swap books. Real photos, trusted sellers, fair prices.",browse:"Browse books",sellNow:"Sell now",statBooks:"Listings",statSellers:"Sellers",statCities:"Cities",statRating:"Avg. rating",guideTitle:"Seller condition guide",favTitle:"Favorites",postTitle:"List a book",fTitle:"Book title",fAuthor:"Author",fCity:"City",fCond:"Condition",fCat:"Category",fPrice:"Price (UZS)",fPhone:"Phone",fSwap:"Open to swap",fPhotos:"Photos (more is better)",fDesc:"Description",publish:"Publish",adminTitle:"Admin panel",tabListings:"Listings",tabStats:"Statistics",tabCats:"Categories",footer:"Open market for read books",all:"All",call:"Call",tg:"Telegram",share:"Share",sold:"SOLD",markSold:"Mark as sold",trusted:"Trusted seller",helpful:"Helpful",reply:"Reply",leaveReview:"Leave a review",sortNew:"Newest",sortLow:"Price ↑",sortHigh:"Price ↓",swap:"Swap",reminder:"Book already read — consider lowering the price",copied:"Link copied",published:"Listing published!",emptyMsg:"Nothing found",viewed:"Recently viewed",conditions:["New","Like new","Good","Fair"],lowerHint:"Suggested price for this category:",favEmpty:"No favorites yet",sellerView:"Seller page",views:"views",favs:"favorites"},
+ru:{post:"Продать книгу",heroTitle:"Дайте прочитанной книге <span>новую жизнь</span>",heroSub:"Продавайте и обменивайте книги. Настоящие фото, доверенные продавцы, честные цены.",browse:"Смотреть книги",sellNow:"Продать сейчас",statBooks:"Объявления",statSellers:"Продавцы",statCities:"Города",statRating:"Средний рейтинг",guideTitle:"Гид по состоянию для продавца",favTitle:"Избранное",postTitle:"Разместить книгу",fTitle:"Название книги",fAuthor:"Автор",fCity:"Город",fCond:"Состояние",fCat:"Категория",fPrice:"Цена (сум)",fPhone:"Телефон",fSwap:"Готов к обмену",fPhotos:"Фото (чем больше, тем лучше)",fDesc:"Описание",publish:"Опубликовать",adminTitle:"Админ-панель",tabListings:"Объявления",tabStats:"Статистика",tabCats:"Категории",footer:"Открытый рынок прочитанных книг",all:"Все",call:"Звонок",tg:"Telegram",share:"Поделиться",sold:"ПРОДАНО",markSold:"Отметить как проданную",trusted:"Надёжный продавец",helpful:"Полезно",reply:"Ответить",leaveReview:"Оставить отзыв",sortNew:"Новые",sortLow:"Дешевле",sortHigh:"Дороже",swap:"Обмен",reminder:"Книга уже прочитана — стоит снизить цену",copied:"Ссылка скопирована",published:"Объявление опубликовано!",emptyMsg:"Ничего не найдено",viewed:"Недавно просмотренные",conditions:["Новая","Как новая","Хорошая","Удовлетворительная"],lowerHint:"Рекомендуемая цена в категории:",favEmpty:"Избранного пока нет",sellerView:"Страница продавца",views:"просмотров",favs:"в избранном"}
+};
+let L="uz";
+const CATS=["Fantastika","Diniy kitoblar","Detektiv","Tarixiy","Romantika","Bolalar adabiyoti","Sheʼriyat","Tarjimai hol","Psixologiya","Ilmiy-ommabop","Badiiy"];
+const CITIES=["Farg'ona","Marg'ilon","Qo'qon","Andijon","Namangan","Toshkent"];
+const EMO=["🔮","🕌","🔍","🏛","💞","🧸","🌙","👤","🧠","🔬","📖"];
+const SELLERS={};
+let books=[
+{id:1,t:"Yulduzli kechalar",a:"Abdulla Qodiriy",p:45000,c:"Farg'ona",cat:0,cond:1,sw:true,sold:false,seller:"Dilshod",phone:"+998901112233",tg:"dilshod_books",tr:true,views:132,favs:9,emo:"🔮"},
+{id:2,t:"Sariq devni sog'ingan kun",a:"Xurshid Do'stmuhammad",p:38000,c:"Marg'ilon",cat:4,cond:2,sw:false,sold:false,seller:"Malika",phone:"+998933334455",tg:"malika_r",tr:false,views:87,favs:4,emo:"💞"},
+{id:3,t:"Qo'rqinchli hikoyalar",a:"Ilhom Akmal",p:52000,c:"Qo'qon",cat:2,cond:3,sw:true,sold:false,seller:"Jasur",phone:"+998945556677",tg:"jasur_bk",tr:true,views:201,favs:17,emo:"🔍"},
+{id:4,t:"Dunyo tarixi qisqacha",a:"Noma'lum",p:61000,c:"Toshkent",cat:3,cond:1,sw:false,sold:true,seller:"Sardor",phone:"+998977778899",tg:"sardor",tr:true,views:310,favs:22,emo:"🏛"},
+{id:5,t:"Kichik shahzoda",a:"Antuan de Sent-Ekzyuperi",p:30000,c:"Namangan",cat:5,cond:2,sw:true,sold:false,seller:"Nilufar",phone:"+998901230000",tg:"nilufar_k",tr:false,views:64,favs:6,emo:"🧸"},
+{id:6,t:"Bugun nima yeb qo'yay",a:"Mirzo Haydar",p:28000,c:"Andijon",cat:8,cond:2,sw:false,sold:false,seller:"Aziz",phone:"+998935551122",tg:"aziz_t",tr:false,views:45,favs:2,emo:"🧠"}
+];
+let reviews={1:[{n:"Kamol",s:5,t:"Kitob juda yaxshi holatda, tez yetkazildi.",h:7,rep:"Rahmat, yana murojaat qiling!"}],3:[{n:"Bobur",s:4,t:"Narx ozgina baland, lekin sifat yaxshi.",h:3,rep:""}]};
+let fav=new Set(JSON.parse(sessionStorage.getItem("bkfav")||"[]"));
+let viewed=[];
+let cur=null,gi=0;
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const t=k=>(T[L][k]??k);
+const fmt=n=>n.toLocaleString("uz-UZ").replace(/,/g," ")+" so'm";
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
+function applyI18n(){
+  document.documentElement.lang=L;
+  document.querySelectorAll("[data-t]").forEach(e=>{const v=T[L][e.dataset.t];if(v!==undefined)e.innerHTML=v});
+  document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.l===L));
+  $("q").placeholder={uz:"Kitob, muallif...",en:"Book, author...",ru:"Книга, автор..."}[L];
+  const cs=$("fCity"),cn=$("fCond"),so=$("fSort");
+  cs.innerHTML=`<option value="">${t("all")} (${t("fCity")})</option>`+CITIES.map(c=>`<option>${c}</option>`).join("");
+  cn.innerHTML=`<option value="">${t("all")} (${t("fCond")})</option>`+T[L].conditions.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+  so.innerHTML=[t("sortNew"),t("sortLow"),t("sortHigh")].map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+  $("pCity").innerHTML=CITIES.map(c=>`<option>${c}</option>`).join("");
+  $("pCond").innerHTML=T[L].conditions.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+  $("pCat").innerHTML=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+  $("cats").innerHTML=`<button class="chip on" data-c="-1">${t("all")}</button>`+CATS.map((c,i)=>`<button class="chip" data-c="${i}">${c}</button>`).join("");
+  $("cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{$("cats").querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");render()});
+  $("guide").innerHTML=T[L].conditions.map((c,i)=>`<div><b>${c}</b><p class="tiny">${["Yangi, o'qilmagan, yorlig'i bor.","Bir marta o'qilgan, dog' yo'q.","Ozgina eskirgan, sahifalari toza.","Chetlari eskirgan, o'qishga yaroqli."][i]}</p></div>`).join("");
+  render();stats();if(cur)openM(cur.id,true);
+}
+function stats(){
+  $("sBooks").textContent=books.filter(b=>!b.sold).length;
+  $("sSellers").textContent=new Set(books.map(b=>b.seller)).size;
+  $("sCities").textContent=new Set(books.map(b=>b.c)).size;
+}
+function avg(id){const r=reviews[id]||[];return r.length?(r.reduce((a,b)=>a+b.s,0)/r.length).toFixed(1):"—"}
+
+/* ---------- list ---------- */
+function filtered(){
+  const q=$("q").value.trim().toLowerCase();
+  const cat=+document.querySelector("#cats .chip.on").dataset.c;
+  const city=$("fCity").value,cond=$("fCond").value,mn=+$("fMin").value||0,mx=+$("fMax").value||Infinity,so=+$("fSort").value;
+  let r=books.filter(b=>(cat<0||b.cat===cat)&&(!q||(b.t+b.a).toLowerCase().includes(q))&&(!city||b.c===city)&&(cond===""||b.cond==+cond)&&b.p>=mn&&b.p<=mx);
+  if(so===1)r.sort((a,b)=>a.p-b.p);if(so===2)r.sort((a,b)=>b.p-a.p);if(so===0)r.sort((a,b)=>b.id-a.id);
+  return r;
+}
+function card(b,i){
+  return `<div class="card" style="animation-delay:${i*0.05}s" onclick="openM(${b.id})">
+    <div class="cover" style="background:linear-gradient(160deg,${["#c4b5fd","#f5d0fe","#ddd6fe","#e9d5ff"][b.id%4]},#fff)">${b.emo}
+      <span class="badge">${T[L].conditions[b.cond]}</span>
+      ${b.sold?`<div class="sold">${t("sold")}</div>`:""}
+      <button class="heart ${fav.has(b.id)?"on":""}" onclick="event.stopPropagation();tFav(${b.id},this)">${fav.has(b.id)?"♥":"♡"}</button>
+    </div>
+    <div class="info">
+      <h3>${b.t}</h3><div class="au">${b.a}</div>
+      <div class="price">${fmt(b.p)}</div>
+      <div class="meta"><span>📍 ${b.c}</span>${b.sw?`<span class="swap">${t("swap")}</span>`:""}</div>
+    </div></div>`;
+}
+function render(){
+  const r=filtered();
+  $("grid").innerHTML=r.length?r.map(card).join(""):`<div class="empty">${t("emptyMsg")}</div>`;
+  if(fav.size&&$("page-fav").style.display!=="none")renderFav();
+}
+function renderFav(){
+  const r=books.filter(b=>fav.has(b.id));
+  $("favGrid").innerHTML=r.length?r.map(card).join(""):`<div class="empty">${t("favEmpty")}</div>`;
+}
+function tFav(id,el){
+  if(fav.has(id)){fav.delete(id);el.textContent="♡";el.classList.remove("on")}
+  else{fav.add(id);el.textContent="♥";el.classList.add("on","pop");setTimeout(()=>el.classList.remove("pop"),400)}
+  sessionStorage.setItem("bkfav",JSON.stringify([...fav]));
+  $("favBtn").textContent=fav.size?"♥"+fav.size:"♡";
+}
+
+/* ---------- detail ---------- */
+function openM(id,silent){
+  const b=books.find(x=>x.id===id);if(!b)return;cur=b;gi=0;
+  if(!silent){b.views++;viewed=[b.id,...viewed.filter(x=>x!==b.id)].slice(0,5)}
+  const rv=reviews[b.id]||[];
+  const imgs=[b.emo,"📖","🖼"];
+  $("detail").innerHTML=`
+   <div class="gallery">
+     <div class="gimg" id="gimg" style="background:linear-gradient(160deg,#c4b5fd,#fff)">${b.emo}</div>
+     <div class="thumbs">${imgs.map((e,i)=>`<div class="${i===0?"on":""}" onclick="showImg(${i},this)">${e}</div>`).join("")}</div>
+     <p class="tiny">${t("viewed")}: ${books.filter(x=>viewed.includes(x.id)).map(x=>x.t).join(" · ")}</p>
+   </div>
+   <div class="dinfo">
+     <h2>${b.t}</h2><div class="au">${b.a}</div>
+     <div class="price" style="font-size:1.4rem">${fmt(b.p)}</div>
+     <div class="row"><span class="tag">📍 ${b.c}</span><span class="tag">${T[L].conditions[b.cond]}</span><span class="tag">${CATS[b.cat]}</span>${b.sw?`<span class="tag">${t("swap")}</span>`:""}</div>
+     <div class="hint">${t("reminder")}</div>
+     <div class="seller"><div class="av">${b.seller[0]}</div><div><b>${b.seller}</b>${b.tr?`<span class="trust">✔ ${t("trusted")}</span>`:""}<div class="tiny">${t("sellerView")} · ${b.views} ${t("views")} · ${b.favs} ${t("favs")}</div></div></div>
+     <div class="actions">
+       <a class="call" href="tel:${b.phone}">📞 ${t("call")}</a>
+       <a class="tg" href="https://t.me/${b.tg}" target="_blank">✈ ${t("tg")}</a>
+       <button onclick="shareB()">🔗 ${t("share")}</button>
+     </div>
+     ${b.sold?"":`<button class="btn ghost sm" onclick="soldB()">${t("markSold")}</button>`}
+     <div class="reviews"><h3 style="margin-bottom:6px">⭐ ${avg(b.id)}</h3>
+       ${rv.map((r,i)=>`<div class="rev"><b>${r.n}</b> <span class="stars">${"★".repeat(r.s)}</span><p>${r.t}</p>
+         ${r.rep?`<div class="rep"><b>${b.seller}:</b> ${r.rep}</div>`:""}
+         <div class="helpful">${t("helpful")} (${r.h}) <button onclick="helpR(${b.id},${i})">👍</button></div></div>`).join("")}
+       <div class="field" style="margin-top:12px"><textarea id="rv" rows="2" placeholder="${t("leaveReview")}"></textarea>
+       <button class="btn sm" onclick="addR(${b.id})">${t("leaveReview")}</button></div>
+     </div>
+   </div>`;
+  $("modal").classList.add("open");
+  if(!silent)document.body.style.overflow="hidden";
+}
+function showImg(i,el){
+  el.parentNode.querySelectorAll("div").forEach(d=>d.classList.remove("on"));el.classList.add("on");
+  const g=$("gimg");g.style.opacity=0;setTimeout(()=>{g.textContent=["🖼","📖",cur.emo][i];g.style.opacity=1},200);
+}
+function closeM(){$("modal").classList.remove("open");document.body.style.overflow=""}
+function shareB(){navigator.clipboard?.writeText(location.href+"#"+cur.id);toast(t("copied"))}
+function soldB(){cur.sold=true;toast(t("sold"));openM(cur.id,true);render();stats()}
+function helpR(id,i){reviews[id][i].h++;openM(id,true)}
+function addR(id){const v=$("rv").value.trim();if(!v)return;(reviews[id]=reviews[id]||[]).push({n:"Siz",s:5,t:v,h:0,rep:""});openM(id,true)}
+
+/* ---------- favorites & nav ---------- */
+function go(p){
+  ["home","fav","post","admin"].forEach(x=>$("page-"+x).style.display=x===p?"block":"none");
+  if(p==="fav")renderFav();
+  if(p==="admin")admin();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- post ---------- */
+function suggestPrice(){
+  const p=+$("pPrice").value,h=$("priceHint");
+  if(!p){h.style.display="none";return}
+  const cat=+$("pCat").value;
+  const same=books.filter(b=>b.cat===cat).map(b=>b.p);
+  const m=same.length?Math.round(same.reduce((a,b)=>a+b,0)/same.length/1000)*1000:p;
+  h.style.display="block";h.innerHTML=`${t("lowerHint")} ~${fmt(m)}. ${t("reminder")}`;
+}
+function prevPhotos(inp){
+  $("pPhotos").innerHTML=[...inp.files].map((f,i)=>`<span>📷</span>`).join("");
+}
+function publish(){
+  const title=$("pTitle").value.trim(),price=+$("pPrice").value;
+  if(!title||!price){toast("!");return}
+  const id=books.length?Math.max(...books.map(b=>b.id))+1:1;
+  books.unshift({id,t:title,a:$("pAuthor").value||"—",p:price,c:$("pCity").value,cat:+$("pCat").value,cond:+$("pCond").value,sw:$("pSwap").checked,sold:false,seller:"Siz",phone:$("pPhone").value||"+998",tg:"",tr:false,views:0,favs:0,emo:EMO[id%EMO.length]});
+  toast(t("published"));stats();render();go("home");
+}
+
+/* ---------- admin ---------- */
+function admin(){
+  $("admTbl").innerHTML=`<tr><th>#</th><th>${t("fTitle")}</th><th>${t("fPrice")}</th><th>${t("views")}</th><th>${t("favs")}</th><th></th></tr>`+
+    books.map(b=>`<tr><td>${b.id}</td><td>${b.t}</td><td>${fmt(b.p)}</td><td>${b.views}</td><td>${b.favs}</td><td><button class="chip sm" onclick="cur=books.find(x=>x.id===${b.id});soldB();admin()">${b.sold?"✓":t("markSold")}</button></td></tr>`).join("");
+  const top=[...books].sort((a,b)=>b.views-a.views).slice(0,3);
+  $("admStats").innerHTML=top.map(b=>`<div class="stat"><b>${b.views}</b><small>${b.t}</small></div>`).join("");
+  $("admCats").innerHTML=CATS.map(c=>`<span class="chip">${c}</span>`).join("");
+}
+function adm(id,btn){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));$(id).classList.add("on");btn.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));btn.classList.add("on")}
+
+/* ---------- theme & lang ---------- */
+$("langs").onclick=e=>{if(e.target.dataset.l){L=e.target.dataset.l;applyI18n()}};
+$("theme").onclick=()=>{const d=document.body.dataset.theme==="dark";document.body.dataset.theme=d?"":"dark";$("theme").textContent=d?"🌙":"☀️"};
+document.body.dataset.theme="";
+$("theme").onclick=()=>{const dk=document.documentElement.getAttribute("data-theme")==="dark";document.documentElement.setAttribute("data-theme",dk?"light":"dark");$("theme").textContent=dk?"🌙":"☀️"};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+
+/* init */
+applyI18n();
+go("home");
+$("favBtn").textContent=fav.size?"♥"+fav.size:"♡";
+document.querySelectorAll(".page").forEach(p=>p.style.display="");
+["page-fav","page-post","page-admin"].forEach(id=>$(id).style.display="none");
+</script>
+</body>
+</html>
